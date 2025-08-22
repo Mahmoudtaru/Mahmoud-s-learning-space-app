@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Prototype Final - Mahmoud's Learning Space</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts (Cairo) -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f0f2f5;
+        }
+        .main-container {
+            max-width: 420px; /* Simulate phone screen */
+            margin: auto;
+            background: #f0f2f5;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 420px;
+            z-index: 1000;
+        }
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease-out;
+        }
+        .page.active {
+            display: block;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #4ade80 0%, #22d3ee 100%);
+        }
+        .content-link {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            margin: 8px 0;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            text-decoration: none;
+            color: #374151;
+            transition: all 0.3s ease;
+        }
+        .content-link:hover {
+            background-color: #f9fafb;
+            transform: translateX(-3px);
+        }
+        .content-link .link-icon {
+            margin-left: 12px;
+        }
+        /* Accordion Styles */
+        .accordion-trigger {
+            cursor: pointer;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            background-color: white;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+        }
+        .accordion-trigger:hover {
+            background-color: #f9fafb;
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-in-out;
+            padding: 0 1rem 0.5rem 1rem;
+            background-color: white;
+            border-bottom-left-radius: 0.5rem;
+            border-bottom-right-radius: 0.5rem;
+        }
+        .accordion-icon {
+            transition: transform 0.4s ease;
+        }
+        .accordion-trigger.active .accordion-icon {
+            transform: rotate(180deg);
+        }
+        .sub-link {
+            background-color: #f9fafb;
+            border-right: 3px solid #4ade80;
+            margin-right: 10px;
+            font-size: 0.9rem;
+        }
+        .welcome-modal {
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-gray-200">
+
+    <div class="main-container">
+        <!-- Welcome Modal -->
+        <div id="welcome-modal" class="welcome-modal fixed inset-0 bg-black bg-opacity-60 z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl p-6 text-center w-full max-w-sm mx-auto transform transition-all duration-300 scale-95 opacity-0" id="welcome-card">
+                <div id="step1">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">مرحباً بكم في مساحة محمود التعليمية! 😀</h2>
+                    <p class="text-gray-600 mb-6 leading-relaxed">هنا هتلاقوا كل اللي محتاجينه في رحلة التعلم بتاعتكم في طب الأسنان والذكاء الاصطناعي. كل حاجة متنظمة ومجمعة في مكان واحد عشان توصلولها بسهولة.</p>
+                    <button id="next-step-btn" class="w-full bg-green-500 text-white font-bold py-3 rounded-lg hover:bg-green-600 transition">ابدأ الآن</button>
+                </div>
+                <div id="step2" class="hidden">
+                     <h2 class="text-2xl font-bold text-gray-800 mb-2">ما هو اهتمامك الرئيسي؟</h2>
+                    <p class="text-gray-600 mb-6">اختر مجالك الأساسي لتخصيص تجربتك.</p>
+                    <div class="space-y-3">
+                        <button data-interest="dentistry" class="interest-btn w-full text-lg font-semibold py-3 px-5 bg-green-100 text-green-800 rounded-lg border-2 border-green-200 hover:bg-green-200 transition">
+                            <i class="fas fa-tooth ml-2"></i>طب الأسنان
+                        </button>
+                        <button data-interest="ai" class="interest-btn w-full text-lg font-semibold py-3 px-5 bg-purple-100 text-purple-800 rounded-lg border-2 border-purple-200 hover:bg-purple-200 transition">
+                            <i class="fas fa-robot ml-2"></i>Smarter with AI
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main App Structure -->
+        <div id="main-app" class="opacity-0">
+            <!-- Top Header -->
+            <header class="gradient-bg text-white sticky top-0 z-40 shadow-lg">
+                <div class="px-4 py-4 flex items-center space-x-4 space-x-reverse">
+                    <div class="bg-white rounded-full p-2 shadow-md">
+                        <span class="text-green-500 text-2xl font-bold">M</span>
+                    </div>
+                    <div>
+                        <h1 id="header-title" class="text-xl font-bold">الرئيسية</h1>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main Content -->
+            <main class="p-4 pb-24">
+                <!-- Home Page -->
+                <div id="home-page" class="page active space-y-4">
+                    <div class="bg-white p-5 rounded-lg shadow-sm">
+                        <h3 class="text-xl font-bold text-gray-800 flex items-center mb-3"><i class="fas fa-tooth text-green-500 ml-3"></i>تخصصات طب الأسنان</h3>
+                        <p class="text-gray-600 mb-4">كل ما تحتاجه في رحلتك التعليمية، من المحاضرات والنصائح العملية إلى محتوى متخصص لمرحلة الامتياز.</p>
+                        <button data-page="dentistry" class="nav-link-btn w-full bg-green-100 text-green-800 font-semibold py-2 rounded-lg hover:bg-green-200 transition">استعراض المحتوى</button>
+                    </div>
+                     <div class="bg-white p-5 rounded-lg shadow-sm">
+                        <h3 class="text-xl font-bold text-gray-800 flex items-center mb-3"><i class="fas fa-robot text-purple-500 ml-3"></i>Smarter With AI</h3>
+                        <p class="text-gray-600 mb-4">تعلم كيف تستخدم أدوات الذكاء الاصطناعي لتطوير مهاراتك وزيادة إنتاجيتك.</p>
+                        <button data-page="ai" class="nav-link-btn w-full bg-purple-100 text-purple-800 font-semibold py-2 rounded-lg hover:bg-purple-200 transition">اكتشف السلسلة</button>
+                    </div>
+                     <div class="bg-white p-5 rounded-lg shadow-sm">
+                        <h3 class="text-xl font-bold text-gray-800 flex items-center mb-3"><i class="fas fa-graduation-cap text-blue-500 ml-3"></i>تعلم معنا</h3>
+                        <p class="text-gray-600 mb-4">انضم لقنواتنا التعليمية المتخصصة على تليجرام وكن على اطلاع دائم بكل جديد في مجالك.</p>
+                        <button data-page="learn" class="nav-link-btn w-full bg-blue-100 text-blue-800 font-semibold py-2 rounded-lg hover:bg-blue-200 transition">انضم للقنوات</button>
+                    </div>
+                     <div class="bg-white p-5 rounded-lg shadow-sm">
+                        <h3 class="text-xl font-bold text-gray-800 flex items-center mb-3"><i class="fas fa-users text-red-500 ml-3"></i>المجتمع</h3>
+                        <p class="text-gray-600 mb-4">تواصل مع زملائك، شارك في النقاشات، كن جزء من رحلة التعلم المستمر وتابع كل جديد.</p>
+                        <button data-page="community" class="nav-link-btn w-full bg-red-100 text-red-800 font-semibold py-2 rounded-lg hover:bg-red-200 transition">انضم إلينا الآن</button>
+                    </div>
+                </div>
+
+                <!-- Dentistry Page -->
+                <div id="dentistry-page" class="page space-y-3">
+                    <div class="bg-white rounded-lg shadow-sm p-4 mb-3 text-center">
+                        <p class="text-gray-600 leading-relaxed">كل ما تحتاجه في رحلتك التعليمية، من المحاضرات والنصائح العملية إلى محتوى متخصص لمرحلة الامتياز.</p>
+                    </div>
+                    <!-- Accordion for Operative -->
+                    <div class="bg-white rounded-lg shadow-sm">
+                        <button class="accordion-trigger">
+                            <h3 class="text-lg font-bold text-gray-800 flex items-center"><i class="fas fa-tools text-green-600 ml-3"></i>Operative Dentistry</h3>
+                            <i class="fas fa-chevron-down accordion-icon text-gray-500"></i>
+                        </button>
+                        <div class="accordion-content">
+                            <a href="https://t.me/c/1581316555/95" target="_blank" class="content-link"><i class="fas fa-shield-alt link-icon text-blue-500"></i><span>Rubber dam</span></a>
+                            <a href="https://t.me/Mahmoud_learning_space/135" target="_blank" class="content-link"><i class="fas fa-layer-group link-icon text-purple-500"></i><span>Deep margin management</span></a>
+                            <a href="https://t.me/Mahmoud_learning_space/148" target="_blank" class="content-link"><i class="fas fa-bug link-icon text-red-500"></i><span>Deep caries management</span></a>
+                            <a href="https://t.me/c/1581316555/97" target="_blank" class="content-link"><i class="fas fa-balance-scale link-icon text-orange-500"></i><span>Occlusal adjustment</span></a>
+                            <a href="https://t.me/c/1581316555/103" target="_blank" class="content-link"><i class="fas fa-grip-horizontal link-icon text-teal-500"></i><span>Matricing</span></a>
+                            <a href="https://t.me/Mahmoud_learning_space/105" target="_blank" class="content-link"><i class="fas fa-smile link-icon text-pink-500"></i><span>Anterior composite</span></a>
+                            <a href="https://t.me/Mahmoud_learning_space/109" target="_blank" class="content-link"><i class="fas fa-gem link-icon text-indigo-500"></i><span>Finishing and Polishing</span></a>
+                        </div>
+                    </div>
+                    <!-- Accordion for Fixed -->
+                     <div class="bg-white rounded-lg shadow-sm">
+                        <button class="accordion-trigger">
+                            <h3 class="text-lg font-bold text-gray-800 flex items-center"><i class="fas fa-crown text-blue-600 ml-3"></i>Fixed Prosthodontics</h3>
+                            <i class="fas fa-chevron-down accordion-icon text-gray-500"></i>
+                        </button>
+                        <div class="accordion-content">
+                             <a href="https://t.me/Mahmoud_learning_space/143" target="_blank" class="content-link"><i class="fas fa-cog link-icon text-gray-500"></i><span>Management of compromised teeth</span></a>
+                             <a href="https://t.me/Perioround/41" target="_blank" class="content-link"><i class="fas fa-search link-icon text-green-500"></i><span>Restorability</span></a>
+                             <a href="https://t.me/Mahmoud_learning_space/158" target="_blank" class="content-link"><i class="fas fa-hand-paper link-icon text-purple-500"></i><span>Impression</span></a>
+                             <a href="https://t.me/Mahmoud_learning_space/160" target="_blank" class="content-link"><i class="fas fa-link link-icon text-blue-500"></i><span>Bonding to Zirconia</span></a>
+                             <a href="https://t.me/Mahmoud_learning_space/163" target="_blank" class="content-link"><i class="fas fa-gem link-icon text-teal-500"></i><span>Bonding to glass ceramics</span></a>
+                        </div>
+                    </div>
+                    <!-- Accordion for Endo -->
+                    <div class="bg-white rounded-lg shadow-sm">
+                        <button class="accordion-trigger">
+                            <h3 class="text-lg font-bold text-gray-800 flex items-center"><i class="fas fa-syringe text-red-600 ml-3"></i>Endodontics</h3>
+                            <i class="fas fa-chevron-down accordion-icon text-gray-500"></i>
+                        </button>
+                        <div class="accordion-content">
+                            <a href="https://t.me/Endoround/2" target="_blank" class="content-link"><i class="fas fa-exclamation-triangle link-icon text-red-500"></i><span>Pain management</span></a>
+                            <a href="https://t.me/Mahmoud_learning_space/149" target="_blank" class="content-link"><i class="fas fa-heart link-icon text-pink-500"></i><span>Vital pulp therapy in mature teeth</span></a>
+                            <a href="https://t.me/Mahmoud_learning_space/120" target="_blank" class="content-link"><i class="fas fa-unlock link-icon text-orange-500"></i><span>Management of open apex</span></a>
+                            <a href="https://t.me/Endoround/5?single" target="_blank" class="content-link"><i class="fas fa-clipboard-check link-icon text-blue-500"></i><span>Protocol of RCT</span></a>
+                            <a href="https://t.me/Endoround/5?single" target="_blank" class="content-link"><i class="fas fa-redo link-icon text-purple-500"></i><span>Retreatment</span></a>
+                        </div>
+                    </div>
+                    <!-- Accordion for Perio -->
+                    <div class="bg-white rounded-lg shadow-sm">
+                        <button class="accordion-trigger">
+                            <h3 class="text-lg font-bold text-gray-800 flex items-center"><i class="fas fa-leaf text-pink-600 ml-3"></i>Periodontics</h3>
+                            <i class="fas fa-chevron-down accordion-icon text-gray-500"></i>
+                        </button>
+                        <div class="accordion-content">
+                            <a href="https://t.me/c/1581316555/98" target="_blank" class="content-link"><i class="fas fa-smile link-icon text-pink-500"></i><span>Gummy smile and crown lengthening</span></a>
+                            <a href="https://t.me/Mahmoud_learning_space/22" target="_blank" class="content-link"><i class="fas fa-clipboard-list link-icon text-green-500"></i><span>Diagnosis round</span></a>
+                        </div>
+                    </div>
+                    <!-- Accordion for Medicine -->
+                    <div class="bg-white rounded-lg shadow-sm">
+                        <button class="accordion-trigger">
+                            <h3 class="text-lg font-bold text-gray-800 flex items-center"><i class="fas fa-pills text-orange-600 ml-3"></i>Medicine</h3>
+                            <i class="fas fa-chevron-down accordion-icon text-gray-500"></i>
+                        </button>
+                        <div class="accordion-content">
+                            <a href="https://t.me/Mahmoud_learning_space/141" target="_blank" class="content-link"><i class="fas fa-capsules link-icon text-orange-500"></i><span>Medications</span></a>
+                            <a href="https://t.me/Smarter_With_Ai/59" target="_blank" class="content-link"><i class="fas fa-mobile-alt link-icon text-purple-500"></i><span>تطبيق الادوية</span></a>
+                        </div>
+                    </div>
+                    <!-- Accordion for Photography -->
+                    <div class="bg-white rounded-lg shadow-sm">
+                        <button class="accordion-trigger">
+                            <h3 class="text-lg font-bold text-gray-800 flex items-center"><i class="fas fa-camera text-indigo-600 ml-3"></i>Photography</h3>
+                            <i class="fas fa-chevron-down accordion-icon text-gray-500"></i>
+                        </button>
+                        <div class="accordion-content">
+                             <a href="https://t.me/c/1581316555/110" target="_blank" class="content-link"><i class="fas fa-camera-retro link-icon text-indigo-500"></i><span>Dental photography</span></a>
+                        </div>
+                    </div>
+                    <!-- Accordion for Dr. Ahmed Ashraf -->
+                    <div class="bg-white rounded-lg shadow-sm">
+                        <button class="accordion-trigger">
+                            <h3 class="text-lg font-bold text-gray-800 flex items-center"><i class="fas fa-user-graduate text-teal-600 ml-3"></i>محتوى د. أحمد أشرف</h3>
+                            <i class="fas fa-chevron-down accordion-icon text-gray-500"></i>
+                        </button>
+                        <div class="accordion-content">
+                            <a href="https://t.me/AhmedAshraflearningspace/64" target="_blank" class="content-link"><i class="fas fa-notes-medical link-icon text-blue-500"></i><span>Clinical cases</span></a>
+                            <a href="https://t.me/AhmedAshraflearningspace/63" target="_blank" class="content-link"><i class="fas fa-microphone-alt link-icon text-purple-500"></i><span>Voice overs</span></a>
+                            <a href="https://t.me/AhmedAshraflearningspace/62" target="_blank" class="content-link"><i class="fas fa-book link-icon text-orange-500"></i><span>Books recommendations</span></a>
+                            <a href="https://www.facebook.com/100000103521941/posts/pfbid0Sn9apEAQgwGxfki7tMriTKGHBQfqJ9S7CSGHd3QMzBthQNihz5c2o97YL8N2d56Fl/?app=fbl" target="_blank" class="content-link"><i class="fas fa-syringe link-icon text-red-500"></i><span>Buffered anesthesia</span></a>
+                            <div class="accordion-item my-2">
+                                <button class="accordion-trigger content-link !py-3 !bg-gray-50"><span class="flex items-center"><i class="fas fa-comments link-icon text-green-500"></i>Patient communication</span><i class="fas fa-chevron-down accordion-icon"></i></button>
+                                <div class="accordion-content">
+                                    <a href="#" class="content-link sub-link"><span>- ما قبل الشغل اتفاق ، ما بعد الشغل تبرير</span></a>
+                                    <a href="https://www.facebook.com/100000103521941/posts/pfbid02bb2r75uxAt7WQt9iyPwKnm9AU1a61N3v44UdS94th9u9K36LtKUBDK5xxdx45PLcl/?app=fbl" target="_blank" class="content-link sub-link"><span>- The importance of patient education</span></a>
+                                </div>
+                            </div>
+                            <div class="accordion-item my-2">
+                                <button class="accordion-trigger content-link !py-3 !bg-gray-50"><span class="flex items-center"><i class="fas fa-stethoscope link-icon text-indigo-500"></i>Medicine - Diagnosis</span><i class="fas fa-chevron-down accordion-icon"></i></button>
+                                <div class="accordion-content">
+                                    <a href="https://www.facebook.com/100000103521941/posts/pfbid0E22oYkKm8R7k2aiFRdsp7MXffQHwvxjAd7bv1YbGZyQGhdSF76c4PMhVJnScnBR2l/?app=fbl" target="_blank" class="content-link sub-link"><span>- Periodontitis and diabetes</span></a>
+                                    <a href="https://t.me/AhmedAshraflearningspace/57" target="_blank" class="content-link sub-link"><span>- Non-odontogenic pain</span></a>
+                                    <a href="https://www.facebook.com/100000103521941/posts/pfbid02LchqAcaJ4Zi1EU6Egqicg6pLeW4jyDxtVb8ohM9JjEowwYBPYE85hinzwGSmtmAkl/?mibextid=9R9pXO" target="_blank" class="content-link sub-link"><span>- Antibiotics</span></a>
+                                    <a href="https://t.me/AhmedAshraflearningspace/45" target="_blank" class="content-link sub-link"><span>- The importance of Medical history</span></a>
+                                    <a href="https://www.facebook.com/groups/Dentist.master/permalink/2151048044993582/?mibextid=9R9pXO" target="_blank" class="content-link sub-link"><span>- Medical emergency</span></a>
+                                    <a href="https://t.me/AhmedAshraflearningspace/12?single" target="_blank" class="content-link sub-link"><span>- Mouthwashes</span></a>
+                                    <a href="https://t.me/AhmedAshraflearningspace/39?single" target="_blank" class="content-link sub-link"><span>- Sensitivity</span></a>
+                                    <a href="https://www.facebook.com/100000103521941/posts/pfbid02xMd2BTCVSju2C8sSmainGNbWyVHouv6grWHDdpg27iVYRGPZaiHzg4VyzQbSkQvol/?mibextid=9R9pXO" target="_blank" class="content-link sub-link"><span>- Maxillary sinusitis VS Dental pain</span></a>
+                                    <a href="https://t.me/AhmedAshraflearningspace/44" target="_blank" class="content-link sub-link"><span>- Misdiagnosis of buccal caries in upper 8</span></a>
+                                </div>
+                            </div>
+                            <div class="accordion-item my-2">
+                                <button class="accordion-trigger content-link !py-3 !bg-gray-50"><span class="flex items-center"><i class="fas fa-user-md link-icon text-pink-500"></i>Intern (سنة الامتياز)</span><i class="fas fa-chevron-down accordion-icon"></i></button>
+                                <div class="accordion-content">
+                                    <a href="https://t.me/AhmedAshraflearningspace/28" target="_blank" class="content-link sub-link"><span>- Podcast</span></a>
+                                    <a href="https://t.me/AhmedAshraflearningspace/29?single" target="_blank" class="content-link sub-link"><span>- Facebook post</span></a>
+                                </div>
+                            </div>
+                            <a href="https://www.facebook.com/100000103521941/posts/pfbid0a15czbtHGnevUJM9guZQbnyX84tFaQGMadW2iPEEtE54GqpKYrMFQXhEz4AdL148l/?mibextid=9R9pXO" target="_blank" class="content-link"><i class="fas fa-search-plus link-icon text-blue-500"></i><span>Magnification</span></a>
+                            <a href="https://t.me/AhmedAshraflearningspace/53" target="_blank" class="content-link"><i class="fas fa-x-ray link-icon text-gray-500"></i><span>CBCT in endodontics</span></a>
+                            <a href="https://www.facebook.com/100000103521941/posts/pfbid0vTDCCYRQTUAtgvjveyoJvmbjSo7heNwbjUzFW47N5gkqCrh6x34JVP8VigXzeMgTl/?mibextid=9R9pXO" target="_blank" class="content-link"><i class="fas fa-lightbulb link-icon text-yellow-500"></i><span>اسعي وأتعلم واوعي تكابر</span></a>
+                             <a href="https://t.me/AhmedAshraflearningspace" target="_blank" class="content-link"><i class="fas fa-star link-icon text-yellow-500"></i><span>السلسلة كاملة</span></a>
+                             <a href="https://www.facebook.com/100000103521941" target="_blank" class="content-link"><i class="fab fa-facebook link-icon text-blue-800"></i><span>صفحة دكتور احمد</span></a>
+                        </div>
+                    </div>
+                    <!-- Accordion for Tips -->
+                     <div class="bg-white rounded-lg shadow-sm">
+                        <button class="accordion-trigger">
+                            <h3 class="text-lg font-bold text-gray-800 flex items-center"><i class="fas fa-lightbulb text-yellow-600 ml-3"></i>نصائح مهمة</h3>
+                            <i class="fas fa-chevron-down accordion-icon text-gray-500"></i>
+                        </button>
+                        <div class="accordion-content">
+                            <a href="https://t.me/Mahmoud_learning_space/127" target="_blank" class="content-link"><i class="fas fa-graduation-cap link-icon text-blue-500"></i><span>عن التعلم والتخطيط</span></a>
+                            <a href="https://t.me/Mahmoud_learning_space/128" target="_blank" class="content-link"><i class="fas fa-star link-icon text-yellow-500"></i><span>امتياز</span></a>
+                            <a href="https://t.me/Mahmoud_learning_space/111" target="_blank" class="content-link"><i class="fas fa-folder link-icon text-green-500"></i><span>ازاي تعمل فولدر لقنوات التليجرام</span></a>
+                            <a href="https://t.me/Mahmoud_learning_space/172" target="_blank" class="content-link"><i class="fas fa-book link-icon text-purple-500"></i><span>Book Recommendations</span></a>
+                        </div>
+                    </div>
+                    <!-- Accordion for Book Recommendations -->
+                    <div class="bg-white rounded-lg shadow-sm">
+                        <button class="accordion-trigger">
+                             <h3 class="text-lg font-bold text-gray-800 flex items-center"><i class="fas fa-book text-purple-600 ml-3"></i>ترشيحات الكتب</h3>
+                             <i class="fas fa-chevron-down accordion-icon text-gray-500"></i>
+                        </button>
+                        <div class="accordion-content">
+                             <a href="https://www.facebook.com/100006441592414/posts/pfbid02oeZHmfJjLqjb2ksrELzBWVxK9WQHT83QKLZUx3iPxHBwtC8d4BiDzS7Girt1vZsql/?app=fbl" target="_blank" class="content-link"><i class="fas fa-user-md link-icon text-blue-500"></i><span>ترشيحات د. إسلام زقزوق</span></a>
+                             <a href="https://www.facebook.com/100007469533546/posts/pfbid0qvp3pKBy2doLNfieiFvGDtYT2EFKToVGxDRNbvKjwxYQRXuiSGbfwBrZkhDv4DExl/?app=fbl" target="_blank" class="content-link"><i class="fas fa-user-md link-icon text-green-500"></i><span>ترشيحات د. علي عاطف</span></a>
+                             <a href="https://www.facebook.com/groups/363056172256905/permalink/504844398078081/?app=fbl" target="_blank" class="content-link"><i class="fas fa-user-md link-icon text-purple-500"></i><span>ترشيحات د. عمرو عبدالعزيز</span></a>
+                             <a href="https://t.me/AhmedAshraflearningspace/62" target="_blank" class="content-link"><i class="fas fa-user-md link-icon text-orange-500"></i><span>ترشيحات د. أحمد أشرف</span></a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Page -->
+                <div id="ai-page" class="page space-y-3">
+                    <div class="bg-white rounded-lg shadow-sm p-4 mb-3 text-center">
+                        <p class="text-gray-600 leading-relaxed">تعلم كيف تستخدم أدوات الذكاء الاصطناعي لتطوير مهاراتك وزيادة إنتاجيتك.</p>
+                    </div>
+                     <div class="bg-white rounded-lg shadow-sm">
+                        <button class="accordion-trigger">
+                            <h3 class="text-lg font-bold text-gray-800 flex items-center"><i class="fas fa-robot text-purple-600 ml-3"></i>سلسلة Smarter With AI</h3>
+                            <i class="fas fa-chevron-down accordion-icon text-gray-500"></i>
+                        </button>
+                        <div class="accordion-content">
+                             <div class="accordion-item my-2">
+                                <button class="accordion-trigger content-link !py-3 !bg-gray-50"><span class="flex items-center"><i class="fas fa-comments link-icon text-green-500"></i>سلسلة ChatGPT</span><i class="fas fa-chevron-down accordion-icon"></i></button>
+                                <div class="accordion-content">
+                                    <a href="https://t.me/Smarter_With_Ai/46" target="_blank" class="content-link sub-link"><span>- ايه هو؟ وايه امكانياته؟</span></a>
+                                    <a href="https://t.me/Smarter_With_Ai/49" target="_blank" class="content-link sub-link"><span>- ميزة ال Deep research</span></a>
+                                    <a href="https.me/Smarter_With_Ai/39" target="_blank" class="content-link sub-link"><span>- ميزة ال Study and learn</span></a>
+                                    <a href="https://t.me/Smarter_With_Ai/51" target="_blank" class="content-link sub-link"><span>- كنز ال GPTS الجاهزة</span></a>
+                                    <a href="https://t.me/Smarter_With_Ai/55" target="_blank" class="content-link sub-link"><span>- ازاي تبني مساعد مخصوص ليك</span></a>
+                                    <a href="https://t.me/Smarter_With_Ai/57" target="_blank" class="content-link sub-link"><span>- ازاي تخصص تجربتك اليومية</span></a>
+                                    <a href="https://t.me/Smarter_With_Ai/77" target="_blank" class="content-link sub-link"><span>- ازاي تشترك بأقل تكلفة؟</span></a>
+                                </div>
+                            </div>
+                            <div class="accordion-item my-2">
+                                <button class="accordion-trigger content-link !py-3 !bg-gray-50"><span class="flex items-center"><i class="fas fa-gem link-icon text-blue-500"></i>سلسلة Gemini</span><i class="fas fa-chevron-down accordion-icon"></i></button>
+                                <div class="accordion-content">
+                                    <a href="https://t.me/Smarter_With_Ai/60" target="_blank" class="content-link sub-link"><span>- عمل مساعد شخصي خاص بيك مجانا</span></a>
+                                    <a href="https://t.me/Smarter_With_Ai/43" target="_blank" class="content-link sub-link"><span>- ميزة ال Guided learning</span></a>
+                                    <a href="https://t.me/Smarter_With_Ai/41" target="_blank" class="content-link sub-link"><span>- عمل قصة مصورة تفاعلية</span></a>
+                                    <a href="https://t.me/Smarter_With_Ai/67" target="_blank" class="content-link sub-link"><span>- تفعيل Gemini داخل جوجل درايف</span></a>
+                                    <a href="https://t.me/Smarter_With_Ai/29" target="_blank" class="content-link sub-link"><span>- دليل مبسط عن Gemini</span></a>
+                                </div>
+                            </div>
+                            <div class="accordion-item my-2">
+                                <button class="accordion-trigger content-link !py-3 !bg-gray-50"><span class="flex items-center"><i class="fas fa-code link-icon text-orange-500"></i>هندسة الأوامر</span><i class="fas fa-chevron-down accordion-icon"></i></button>
+                                <div class="accordion-content">
+                                    <a href="https://t.me/Smarter_With_Ai/62" target="_blank" class="content-link sub-link"><span>- إزاي تتواصل مع الذكاء الاصطناعي صح؟</span></a>
+                                    <a href="https://t.me/Smarter_With_Ai/64" target="_blank" class="content-link sub-link"><span>- إزاي تطلع برومبت احترافي في ٣ خطوات؟</span></a>
+                                </div>
+                            </div>
+                            <a href="https://t.me/Smarter_With_Ai/68" target="_blank" class="content-link"><i class="fas fa-book-open link-icon text-purple-500"></i><span>NotebookLM شرح شامل</span></a>
+                            <a href="https://t.me/Smarter_With_Ai/70" target="_blank" class="content-link"><i class="fas fa-play-circle link-icon text-red-500"></i><span>السلسلة كاملة</span></a>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-sm">
+                        <button class="accordion-trigger">
+                            <h3 class="text-lg font-bold text-gray-800 flex items-center"><i class="fas fa-tooth text-blue-600 ml-3"></i>Smarter Dentists</h3>
+                            <i class="fas fa-chevron-down accordion-icon text-gray-500"></i>
+                        </button>
+                        <div class="accordion-content">
+                            <a href="https://mahmoudtaru.github.io/Smarter-Dentists/" target="_blank" class="content-link"><i class="fas fa-globe link-icon text-blue-500"></i><span>موقع Smarter Dentists With Ai</span></a>
+                            <a href="https://t.me/AhmedAshraflearningspace/73" target="_blank" class="content-link"><i class="fas fa-file-video link-icon text-blue-500"></i><span>تلخيص محاضرة علمية في شكل فيديو</span></a>
+                            <a href="https://t.me/Smarter_With_Ai/42" target="_blank" class="content-link"><i class="fas fa-images link-icon text-green-500"></i><span>قصة مصورة عن زراعة الأسنان</span></a>
+                            <a href="https://t.me/Smarter_With_Ai/59" target="_blank" class="content-link"><i class="fas fa-mobile-alt link-icon text-purple-500"></i><span>تطبيق الأدوية التفاعلي</span></a>
+                            <a href="https://t.me/Mahmoud_learning_space/185" target="_blank" class="content-link"><i class="fas fa-file-alt link-icon text-orange-500"></i><span>مود التلخيص</span></a>
+                        </div>
+                    </div>
+                     <div class="bg-white rounded-lg shadow-sm">
+                        <button class="accordion-trigger">
+                            <h3 class="text-lg font-bold text-gray-800 flex items-center"><i class="fas fa-magic text-green-600 ml-3"></i>أدوات وتطبيقات عملية</h3>
+                            <i class="fas fa-chevron-down accordion-icon text-gray-500"></i>
+                        </button>
+                        <div class="accordion-content">
+                            <a href="https://t.me/Smarter_With_Ai/73" target="_blank" class="content-link"><i class="fas fa-presentation link-icon text-blue-500"></i><span>عمل بريزنتيشن احترافي بـ AI</span></a>
+                            <a href="https://t.me/Smarter_With_Ai/75" target="_blank" class="content-link"><i class="fas fa-search link-icon text-green-500"></i><span>أفضل موقع للبحث بالمصادر</span></a>
+                            <a href="https://t.me/Smarter_With_Ai/54" target="_blank" class="content-link"><i class="fas fa-globe link-icon text-purple-500"></i><span>عمل موقع تفاعلي</span></a>
+                            <a href="https://youtu.be/7WvKcFsAj6E?si=YS2OoCnPKfBovUsm" target="_blank" class="content-link"><i class="fas fa-video link-icon text-red-500"></i><span>حلقة ممتعة عن AI</span></a>
+                        </div>
+                    </div>
+                    <div class="mt-4 bg-gradient-to-r from-yellow-400 to-orange-500 text-white rounded-lg p-6 text-center">
+                        <h3 class="text-2xl font-bold mb-4">🏆 مسابقة Smarter With AI الأسبوعية</h3>
+                        <p class="text-lg">كل جمعة الساعة 8:18 مساءً - فرصة للفوز بـ Google AI Pro!</p>
+                    </div>
+                </div>
+                
+                <!-- Learn Page -->
+                <div id="learn-page" class="page space-y-3">
+                    <div class="bg-white rounded-lg shadow-sm p-4 mb-3 text-center">
+                        <p class="text-gray-600 leading-relaxed">انضم لقنواتنا التعليمية المتخصصة على تليجرام وكن على اطلاع دائم بكل جديد في مجالك.</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-sm">
+                        <button class="accordion-trigger">
+                             <h3 class="text-lg font-bold text-gray-800 flex items-center"><i class="fab fa-telegram-plane text-blue-600 ml-3"></i>قنوات التليجرام</h3>
+                             <i class="fas fa-chevron-down accordion-icon text-gray-500"></i>
+                        </button>
+                        <div class="accordion-content">
+                            <a href="https://t.me/Mahmoud_learning_space" target="_blank" class="content-link"><i class="fas fa-home link-icon text-green-500"></i><span>Mahmoud's Learning Space</span></a>
+                            <a href="https://t.me/Smarter_With_Ai" target="_blank" class="content-link"><i class="fas fa-robot link-icon text-purple-500"></i><span>Smarter With AI</span></a>
+                            <a href="https://t.me/AhmedAshraflearningspace" target="_blank" class="content-link"><i class="fas fa-user-graduate link-icon text-teal-500"></i><span>Dr/Ahmed Ashraf channel</span></a>
+                            <a href="https://t.me/Perioround" target="_blank" class="content-link"><i class="fas fa-leaf link-icon text-pink-500"></i><span>Diagnosis Round</span></a>
+                            <a href="https://t.me/Endoround" target="_blank" class="content-link"><i class="fas fa-syringe link-icon text-red-500"></i><span>Endo Round</span></a>
+                            <a href="https://t.me/oralaurgeryround" target="_blank" class="content-link"><i class="fas fa-cut link-icon text-orange-500"></i><span>Oral Surgery Round</span></a>
+                            <a href="https://t.me/Xrayround" target="_blank" class="content-link"><i class="fas fa-x-ray link-icon text-blue-500"></i><span>X-ray Round</span></a>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-sm">
+                        <button class="accordion-trigger">
+                             <h3 class="text-lg font-bold text-gray-800 flex items-center"><i class="fas fa-users text-green-600 ml-3"></i>مجموعات متخصصة</h3>
+                             <i class="fas fa-chevron-down accordion-icon text-gray-500"></i>
+                        </button>
+                        <div class="accordion-content">
+                             <a href="https://t.me/Rubberdamtipsandtricks" target="_blank" class="content-link"><i class="fas fa-shield-alt link-icon text-blue-500"></i><span>Rubber Dam Tips</span></a>
+                             <a href="https://t.me/Posterior_composite" target="_blank" class="content-link"><i class="fas fa-tooth link-icon text-green-500"></i><span>Posterior Composite</span></a>
+                             <a href="https://t.me/Anteriorcomposite" target="_blank" class="content-link"><i class="fas fa-smile link-icon text-pink-500"></i><span>Anterior Composite</span></a>
+                             <a href="https://t.me/FinishingandPolishing" target="_blank" class="content-link"><i class="fas fa-gem link-icon text-indigo-500"></i><span>Finishing & Polishing</span></a>
+                             <a href="https://t.me/dentalcasepresentation" target="_blank" class="content-link"><i class="fas fa-camera link-icon text-purple-500"></i><span>Documentation</span></a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Community Page -->
+                <div id="community-page" class="page space-y-3">
+                    <div class="bg-white rounded-lg shadow-sm p-4 mb-3 text-center">
+                        <h2 class="text-xl font-bold text-gray-800 mb-2">المجتمع 😀</h2>
+                        <p class="text-gray-600 leading-relaxed">كن جزء من رحلة التعلم المستمر وتابع كل جديد.</p>
+                    </div>
+                     <div class="bg-white rounded-lg p-4 shadow-sm">
+                        <h3 class="text-lg font-bold text-gray-800 mb-2 flex items-center"><i class="fas fa-users text-blue-700 ml-3"></i>انضم إلينا الآن</h3>
+                        <a href="https://t.me/Mahmoud_learning_space" target="_blank" class="content-link"><i class="fab fa-telegram-plane link-icon text-blue-500"></i><span>قناة التليجرام الرئيسية</span></a>
+                        <a href="https://www.facebook.com/share/g/15abZQfAVq/" target="_blank" class="content-link"><i class="fab fa-facebook-f link-icon text-blue-800"></i><span>جروب الفيسبوك</span></a>
+                        <a href="https://chat.whatsapp.com/DaC9mHvpVzb7Gdj9BHDEzz" target="_blank" class="content-link"><i class="fab fa-whatsapp link-icon text-green-500"></i><span>مجتمع الواتساب</span></a>
+                    </div>
+                    <div class="bg-white rounded-lg p-4 text-center shadow-sm">
+                        <h3 class="text-lg font-bold text-gray-800 mb-2">عندك اقتراح او سؤال؟</h3>
+                        <p class="text-gray-600 mb-4">يسعدنا تواصلك معنا مباشرة</p>
+                        <a href="https://www.facebook.com/profile.php?id=61577068962672" target="_blank" class="inline-block bg-blue-600 text-white font-semibold py-2 px-5 rounded-lg hover:bg-blue-700 transition">راسلنا على صفحة الفيسبوك</a>
+                    </div>
+                </div>
+
+            </main>
+
+            <!-- Bottom Navigation -->
+            <nav class="bottom-nav bg-white border-t border-gray-200 shadow-[0_-2px_10px_rgba(0,0,0,0.05)]">
+                <div class="flex justify-around">
+                     <button data-page="home" class="nav-btn flex-1 text-center py-3 text-green-500">
+                        <i class="fas fa-home text-xl"></i>
+                        <span class="text-xs block mt-1">الرئيسية</span>
+                    </button>
+                    <button data-page="dentistry" class="nav-btn flex-1 text-center py-3 text-gray-500">
+                        <i class="fas fa-tooth text-xl"></i>
+                        <span class="text-xs block mt-1">طب الأسنان</span>
+                    </button>
+                    <button data-page="ai" class="nav-btn flex-1 text-center py-3 text-gray-500">
+                        <i class="fas fa-robot text-xl"></i>
+                        <span class="text-xs block mt-1">AI</span>
+                    </button>
+                    <button data-page="learn" class="nav-btn flex-1 text-center py-3 text-gray-500">
+                        <i class="fas fa-graduation-cap text-xl"></i>
+                        <span class="text-xs block mt-1">تعلم معنا</span>
+                    </button>
+                    <button data-page="community" class="nav-btn flex-1 text-center py-3 text-gray-500">
+                        <i class="fas fa-users text-xl"></i>
+                        <span class="text-xs block mt-1">المجتمع</span>
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const mainApp = document.getElementById('main-app');
+    const navButtons = document.querySelectorAll('.nav-btn');
+    const pages = document.querySelectorAll('.page');
+    const headerTitle = document.getElementById('header-title');
+    const welcomeModal = document.getElementById('welcome-modal');
+    const welcomeCard = document.getElementById('welcome-card');
+    const step1 = document.getElementById('step1');
+    const step2 = document.getElementById('step2');
+    const nextStepBtn = document.getElementById('next-step-btn');
+    const interestButtons = document.querySelectorAll('.interest-btn');
+    const navLinkButtons = document.querySelectorAll('.nav-link-btn');
+
+    const pageTitles = {
+        home: 'الرئيسية',
+        dentistry: 'تخصصات طب الأسنان',
+        ai: 'Smarter With AI',
+        learn: 'تعلم معنا',
+        community: 'المجتمع والتواصل'
+    };
+
+    // --- Navigation Logic ---
+    function navigateTo(pageName) {
+        pages.forEach(p => p.classList.remove('active'));
+        document.getElementById(pageName + '-page').classList.add('active');
+        headerTitle.innerText = pageTitles[pageName];
+
+        navButtons.forEach(b => {
+            if (b.dataset.page === pageName) {
+                b.classList.add('text-green-500');
+                b.classList.remove('text-gray-500');
+            } else {
+                b.classList.remove('text-green-500');
+                b.classList.add('text-gray-500');
+            }
+        });
+    }
+
+    navButtons.forEach(btn => {
+        btn.addEventListener('click', () => navigateTo(btn.dataset.page));
+    });
+    
+    navLinkButtons.forEach(btn => {
+        btn.addEventListener('click', () => navigateTo(btn.dataset.page));
+    });
+
+    // --- Accordion Functionality ---
+    document.querySelectorAll('.accordion-trigger').forEach(trigger => {
+        trigger.addEventListener('click', function(e) {
+            e.stopPropagation(); 
+            
+            const isNestedTrigger = this.closest('.accordion-content');
+
+            if (!isNestedTrigger) {
+                const parentPage = this.closest('.page');
+                if (parentPage) {
+                    parentPage.querySelectorAll('.accordion-trigger.active').forEach(openTrigger => {
+                        if (!openTrigger.closest('.accordion-content') && openTrigger !== this) {
+                            openTrigger.classList.remove('active');
+                            openTrigger.nextElementSibling.style.maxHeight = null;
+                        }
+                    });
+                }
+            }
+            
+            this.classList.toggle('active');
+            const content = this.nextElementSibling;
+            if (content.style.maxHeight) {
+                content.style.maxHeight = null;
+            } else {
+                content.style.maxHeight = content.scrollHeight + "px";
+            }
+        });
+    });
+
+    // --- Onboarding Logic ---
+    function finishOnboarding(preferredPage) {
+        localStorage.setItem('hasOnboarded', 'true');
+        welcomeCard.classList.remove('scale-100', 'opacity-100');
+        welcomeCard.classList.add('scale-95', 'opacity-0');
+        setTimeout(() => {
+            welcomeModal.classList.add('opacity-0', 'invisible');
+            mainApp.classList.add('opacity-100');
+            navigateTo(preferredPage);
+        }, 300);
+    }
+
+    nextStepBtn.addEventListener('click', () => {
+        step1.classList.add('hidden');
+        step2.classList.remove('hidden');
+    });
+
+    interestButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            finishOnboarding(btn.dataset.interest);
+        });
+    });
+
+    // --- App Start ---
+    if (localStorage.getItem('hasOnboarded')) {
+        welcomeModal.style.display = 'none';
+        mainApp.classList.add('opacity-100');
+        navigateTo('home');
+    } else {
+        welcomeModal.style.display = 'flex';
+        setTimeout(() => {
+            welcomeCard.classList.add('scale-100', 'opacity-100');
+        }, 100);
+    }
+});
+</script>
+</body>
+</html>
